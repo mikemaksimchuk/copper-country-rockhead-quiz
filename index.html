@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Kind of Copper Country Rockhead Are You?</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        copper: {
+                            100: '#fbece2',
+                            300: '#eea576',
+                            500: '#cd6622',
+                            700: '#a64b15',
+                            900: '#833d16',
+                        },
+                        lake: {
+                            800: '#1e3a5f',
+                            900: '#0f2038',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Merriweather', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f2038 0%, #1e3a5f 50%, #4a2e1b 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        .copper-gradient {
+            background: linear-gradient(135deg, #eea576 0%, #cd6622 50%, #833d16 100%);
+        }
+        .copper-text {
+            background: linear-gradient(135deg, #eea576 0%, #cd6622 50%, #833d16 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .btn-hover-effect {
+            transition: all 0.3s ease;
+        }
+        .btn-hover-effect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(205, 102, 34, 0.3);
+        }
+        
+        /* Entrance animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased font-sans">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const QUIZ_DATA = [
+            {
+                question: "It's a beautiful morning in the Keweenaw. What is your absolute ideal way to start the day?",
+                options: [
+                    { text: "Brewing a strong drink, mapping out a bold hiking route up Brockway Mountain, and hitting the trail with high energy!", type: "A" },
+                    { text: "Grabbing my trusted rock hammer and a sturdy bucket, ready to spend hours systematically searching the historic poor rock piles.", type: "B" },
+                    { text: "Slipping down to a quiet, foggy beach to watch the sunrise, breathe in the serene lake air, and appreciate the peaceful morning view.", type: "C" },
+                    { text: "Heading straight into downtown Calumet to pick up treats for the family and enjoy a warm, welcoming chat with the locals.", type: "D" }
+                ]
+            },
+            {
+                question: "Your best friend is having a stressful week and needs a lift. What is your go-to style of support?",
+                options: [
+                    { text: "I bring a burst of infectious energy to distract them! Let's go for an exciting drive, shake off the bad vibes, and find a silver lining.", type: "A" },
+                    { text: "I am their steady anchor. I listen quietly, offer clear, logical, down-to-earth advice, and make sure they know I am fiercely dependable.", type: "B" },
+                    { text: "I bring a calm, graceful presence that naturally de-escalates the tension, helping them find their inner peace and balance.", type: "C" },
+                    { text: "I show up at their door with a sweet, comforting treat and a giant hug, ensuring they feel completely safe, cared for, and nurtured.", type: "D" }
+                ]
+            },
+            {
+                question: "If you were exploring a rocky Lake Superior beach, which type of treasure would naturally draw your eye first?",
+                options: [
+                    { text: "Something flashy, bright, and brilliantly reflective that instantly catches the sunlight right through the water.", type: "A" },
+                    { text: "Something beautifully complex with intricate, deep swirling patterns and hidden, colorful layers built over time.", type: "B" },
+                    { text: "Something incredibly rare, distinct, and unique that stands out completely from every other stone on the shoreline.", type: "C" },
+                    { text: "A colorful collection of distinct, rounded pebbles all naturally holding together in a beautiful, unified mosaic.", type: "D" }
+                ]
+            },
+            {
+                question: "When you are working on a major project or hobby, what role do you naturally step into?",
+                options: [
+                    { text: "The motivating leader! I tackle tasks with unstoppable momentum, boundless enthusiasm, and an entrepreneurial drive.", type: "A" },
+                    { text: "The master builder. I focus on creating a rock-solid, durable foundation and working methodically until the job is done right.", type: "B" },
+                    { text: "The detail-oriented artist. I work independently, focusing on the fine, subtle touches and bringing a unique, refined style to the project.", type: "C" },
+                    { text: "The ultimate team player. I focus on bringing people together, cementing strong relationships, and making sure everyone feels included.", type: "D" }
+                ]
+            },
+            {
+                question: "Which word would the people who know you best use to describe your core vibe?",
+                options: [
+                    { text: "Dynamic, inspiring, and fiercely vibrant!", type: "A" },
+                    { text: "Grounded, reliable, and timelessly authentic.", type: "B" },
+                    { text: "Serene, captivated, and wonderfully original.", type: "C" },
+                    { text: "Sweet, supportive, and endlessly comforting.", type: "D" }
+                ]
+            }
+        ];
+
+        const CATEGORIES = {
+            A: {
+                title: "The Bold Trailblazer",
+                desc: "You are an absolute powerhouse of inspiration! Dynamic, motivating, and full of radiant energy, you leave a lasting impression wherever you go and live life in a big, vibrant way.",
+                icon: "fa-fire-flame-curved",
+                color: "text-amber-500",
+                tieBreaker: {
+                    question: "What is your ultimate super-power?",
+                    options: [
+                        { text: "My unstoppable drive and ability to instantly energize an entire room.", resultId: "coffee" },
+                        { text: "My brilliant, rare spark of clarity and ability to bring out the absolute best in others.", resultId: "silver" },
+                        { text: "My expressive, magnetic personality and knack for bringing completely different groups of people together.", resultId: "epidote" }
+                    ]
+                }
+            },
+            B: {
+                title: "The Steady Anchor",
+                desc: "You are the ultimate rock-solid foundation! Genuinely authentic, deeply dependable, and wise, you possess a quiet, resilient confidence that others naturally lean on.",
+                icon: "fa-anchor",
+                color: "text-copper-700",
+                tieBreaker: {
+                    question: "What best describes your inner world?",
+                    options: [
+                        { text: "Highly adaptable, warm, and possessing a classic, timeless strength that only grows better with age.", resultId: "copper" },
+                        { text: "Rugged, completely unshakeable, and providing a safe, supportive framework for those around me.", resultId: "basalt" },
+                        { text: "Deeply creative and multi-layered, using life's rough waves to smooth out my edges and reveal my bright, colorful true self.", resultId: "agate" }
+                    ]
+                }
+            },
+            C: {
+                title: "The Rare Gem",
+                desc: "You are completely one-of-a-kind! Peaceful, graceful, and highly refined, you carry an original charm and a calming aura that brings elegant balance to the world around you.",
+                icon: "fa-gem",
+                color: "text-emerald-600",
+                tieBreaker: {
+                    question: "How do you prefer to stand out?",
+                    options: [
+                        { text: "With a captivating, natural star power and an original charm that nobody else can replicate.", resultId: "greenstone" },
+                        { text: "With a gentle, serene kindness that holds a wonderful, glittering inner strength just beneath the surface.", resultId: "prehnite" },
+                        { text: "With a smooth, polished sophistication that is full of delightful, colorful surprises for those who get to know me.", resultId: "datolite" }
+                    ]
+                }
+            },
+            D: {
+                title: "The Comforting Community Builder",
+                desc: "You are the heart and soul of the group! Incredibly kind, warm-hearted, and deeply hospitable, you bring a sense of safety and joy to everyone you meet.",
+                icon: "fa-users",
+                color: "text-rose-600",
+                tieBreaker: {
+                    question: "What is your main mission in life?",
+                    options: [
+                        { text: "To make the world a much sweeter place by nurturing others and spreading pure comfort.", resultId: "fudge" },
+                        { text: "To be fiercely loyal, holding everything together with practical wisdom and an unbreakable spirit.", resultId: "chert" },
+                        { text: "To build a beautiful, unified community where diverse individuals are cemented together as a masterpiece.", resultId: "conglomerate" }
+                    ]
+                }
+            }
+        };
+
+        const FINAL_RESULTS = {
+            coffee: {
+                name: "Fresh Ground Coffee",
+                scientificName: "Coffea arabica (Roasted Bean Matrix)",
+                icon: "fa-mug-hot",
+                color: "text-stone-800",
+                desc: "You are strong, energizing, and always ready! You possess an infectious enthusiasm and an unstoppable drive that wakes up the room and inspires everyone around you to conquer the day with a smile.",
+                geologyDesc: "While not a mineral, coffee is the vital dark elixir that fuels local miners, hikers, and explorers. Roasted to perfection, it provides the essential 'spark' of energy needed to traverse the rugged Keweenaw terrain.",
+                image: "https://images.unsplash.com/photo-1559525839-b184a4d698c7?auto=format&fit=crop&w=800&q=80",
+                plug: "Fuel your adventurous spirit! Head on over to see the Bausano family at Copper World on 5th Street in Calumet, MI, to learn more about the region, pick up beautiful specimens, or grab a fresh bag of premium coffee grounds."
+            },
+            silver: {
+                name: "Native Silver",
+                scientificName: "Argentum (Pure Metallic Silver)",
+                icon: "fa-ring",
+                color: "text-slate-400",
+                desc: "You are brilliant, sophisticated, and rare! You bring a spectacular spark of excitement wherever you go. You have a special gift for bringing out the best in others, beautifully complementing your friends while maintaining your own dazzling, precious individuality.",
+                geologyDesc: "Silver in the Keweenaw is often found intimately mixed with native copper, creating rare and beautiful specimens locals call 'halfbreeds'. Unlike most silver deposits worldwide, it occurs here in its pure metallic state rather than as a sulfide ore.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Silver-267027.jpg/800px-Silver-267027.jpg",
+                plug: "Ready to marvel at rare, local silver and copper \"halfbreeds\"? Be sure to stop by and see the Bausano family at Copper World on 5th Street in Calumet, MI, to buy your own stunning samples."
+            },
+            epidote: {
+                name: "Epidote",
+                scientificName: "Calcium Aluminum Iron Sorosilicate",
+                icon: "fa-layer-group",
+                color: "text-lime-600",
+                desc: "You are energetic, transformative, and incredibly expressive! You add a bright pop of color to any social setting and have a wonderful knack for mixing well with different groups of people, sparking great conversations wherever you land.",
+                geologyDesc: "A distinctive pistachio-green mineral commonly found in the Keweenaw filling the vesicles (ancient gas bubbles) of ancient basalt lava flows. It often crystallizes alongside quartz, calcite, and native copper.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Epidote-118804.jpg/800px-Epidote-118804.jpg",
+                plug: "Discover the rich, vibrant greens of local epidote by visiting the Bausano family at Copper World on 5th Street in Calumet, MI. They love helping visitors learn about local geology!"
+            },
+            copper: {
+                name: "Native Copper",
+                scientificName: "Cuprum (Pure Metallic Copper)",
+                icon: "fa-certificate",
+                color: "text-copper-700",
+                desc: "You are genuine, reliable, and deeply rooted, with an innate warmth that draws people in. Just like Michigan's famous native copper, you are a phenomenal conductor of positive energy and possess a timeless strength that grows more beautiful every year.",
+                geologyDesc: "The Keweenaw Peninsula holds the largest deposit of native copper in the world. It was deposited in the porous tops of basalt lava flows and conglomerate beds over a billion years ago by superheated hydrothermal fluids.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/NatCopper.jpg/800px-NatCopper.jpg",
+                plug: "You can learn so much more about your metallic match and take home a beautifully polished piece of pure Keweenaw history by visiting the Bausano family at Copper World on 5th Street in Calumet, MI."
+            },
+            basalt: {
+                name: "Basalt",
+                scientificName: "Mafic Extrusive Igneous Rock",
+                icon: "fa-mountain",
+                color: "text-slate-800",
+                desc: "You are strong, steady, and infinitely supportive! You are the rock-solid base that allows others to shine, providing safety and structure to your loved ones. You possess a deep, quiet strength that can safely harbor beautiful treasures within your heart.",
+                geologyDesc: "The foundational bedrock of the Keweenaw. Created 1.1 billion years ago during the Midcontinent Rift System when massive lava flows poured over the landscape. These porous layers later became the host rock for the region's famous copper.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/BasaltUSGOV.jpg/800px-BasaltUSGOV.jpg",
+                plug: "To see how this ancient volcanic powerhouse cradles the region's finest copper and minerals, stop by and chat with the Bausano family at Copper World on 5th Street in Calumet, MI."
+            },
+            agate: {
+                name: "Lake Superior Agate",
+                scientificName: "Microcrystalline Quartz (Chalcedony)",
+                icon: "fa-hurricane",
+                color: "text-orange-600",
+                desc: "You are deep, complex, and vibrant, with an incredible inner world. You handle life's rough waves with absolute grace, using challenges to smooth out your edges and reveal your brilliant, colorful, multi-layered true self to the world.",
+                geologyDesc: "Lake Superior Agates are prized for their rich red, orange, and yellow banding, which is caused by iron oxidation. They formed over a billion years ago in the gas pockets of cooling lava, filling up layer by microscopic layer.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Agata_banded.jpg/800px-Agata_banded.jpg",
+                plug: "Ready to discover the breathtaking layers of the agate world? Head on over to see the Bausano family at Copper World on 5th Street in Calumet, MI, to find a spectacular hand-picked piece for your collection."
+            },
+            greenstone: {
+                name: "Greenstone (Chlorastrolite)",
+                scientificName: "Pumpellyite-(Mg) (Chlorastrolite Variety)",
+                icon: "fa-star",
+                color: "text-emerald-800",
+                desc: "Distinctive, captivating, and completely original—there is nobody else quite like you! As Michigan's official state gem, you possess a unique charm and an inner star power that naturally makes you stand out in a crowd, bringing a refreshing energy to everyone.",
+                geologyDesc: "Michigan's official state gem, commonly called Greenstone, features a unique, mesmerizing 'turtleback' pattern. It formed in the gas vesicles of basaltic lava flows and is primarily found on Isle Royale and the Keweenaw Peninsula.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Pumpellyite-%28Mg%29-119330.jpg/800px-Pumpellyite-%28Mg%29-119330.jpg",
+                plug: "Because finding a high-quality greenstone is a true hunter's challenge, the best place to admire and purchase authentic local greenstone jewelry is from the Bausano family at Copper World on 5th Street in Calumet, MI."
+            },
+            prehnite: {
+                name: "Prehnite",
+                scientificName: "Calcium Aluminum Phyllosilicate",
+                icon: "fa-leaf",
+                color: "text-green-300",
+                desc: "Gentle, serene, and full of grace, you carry a calming aura that brings instant comfort to others. Just like the glittering copper flakes naturally suspended inside Keweenaw prehnite, you have a hidden, sparkling inner strength that shines through your kind exterior.",
+                geologyDesc: "Keweenaw prehnite is famous for its soothing pastel green to pinkish hues. Most notably, it often features inclusions of pure native copper flecks sparkling beautifully within its translucent, radiating crystalline structure.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Prehnite-120013.jpg/800px-Prehnite-120013.jpg",
+                plug: "To see the magical way native copper embeds itself inside pearly prehnite, take a look at the gorgeous collection curated by the Bausano family at Copper World on 5th Street in Calumet, MI."
+            },
+            datolite: {
+                name: "Datolite",
+                scientificName: "Calcium Boron Silicate Hydroxide",
+                icon: "fa-droplet",
+                color: "text-pink-400",
+                desc: "Smooth, polished, and beautifully complex, you appreciate the finer things in life and bring a level of artistry to everything you do. You are full of delightful surprises, and the closer people get to you, the more they appreciate your unique, colorful character.",
+                geologyDesc: "In the Keweenaw, datolite is uniquely found as fine-grained, porcelain-like nodules rather than distinct crystals. They range in color from stark white to brilliant yellows, pinks, and reds due to microscopic copper and iron impurities.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Datolite-118820.jpg/800px-Datolite-118820.jpg",
+                plug: "Datolite is a true collector's dream rock. You can learn all about the unique colors of different local mining veins and buy a beautiful sliced nodule from the Bausano family at Copper World on 5th Street in Calumet, MI."
+            },
+            fudge: {
+                name: "Homemade Fudge",
+                scientificName: "Saccharum Confectio (Crystallized Sucrose)",
+                icon: "fa-heart",
+                color: "text-amber-900",
+                desc: "You are sweet, comforting, and just what everyone needs! Kind, nurturing, and endlessly hospitable, you have a golden heart, a gentle soul, and a magical way of making everyone around you feel warm, safe, loved, and thoroughly treated.",
+                geologyDesc: "A highly sought-after crystallized matrix of sugar, butter, and milk. While originating in a local kitchen rather than a volcano, this beloved Northwoods treat undergoes its own fascinating cooling and crystallization process on traditional marble slabs.",
+                image: "https://images.unsplash.com/photo-1624372338528-97171d9d92e5?auto=format&fit=crop&w=800&q=80",
+                plug: "Ready to treat your sweet side? You can experience the absolute best hand-paddled homemade fudge in the Northwoods by visiting the Bausano family at Copper World on 5th Street in Calumet, MI."
+            },
+            chert: {
+                name: "Chert",
+                scientificName: "Cryptocrystalline Sedimentary Quartz",
+                icon: "fa-shield-halved",
+                color: "text-stone-500",
+                desc: "Steady, dependable, and fiercely strong, you are the rock your friends and family lean on. You have a quiet confidence, an unbreakable spirit, and a practical wisdom that helps you thrive in any environment. You hold everything together beautifully!",
+                geologyDesc: "A hard, dark, opaque rock composed of silica. It breaks with a conchoidal fracture and has been used historically by indigenous peoples for making sturdy tools. It's incredibly tough, resilient, and found scattered along the Lake Superior shorelines.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/ChertUSGOV.jpg/800px-ChertUSGOV.jpg",
+                plug: "You can explore the wonderful, durable varieties of local quartz, jasper, and chert by chatting with the Bausano family at Copper World on 5th Street in Calumet, MI."
+            },
+            conglomerate: {
+                name: "Copper Harbor Conglomerate",
+                scientificName: "Lithified Sedimentary Gravel Matrix",
+                icon: "fa-puzzle-piece",
+                color: "text-red-800",
+                desc: "Inclusive, collaborative, and warm-hearted, you believe that we are truly better together. You excel at bringing diverse groups of people together, cementing strong bonds of friendship, and creating a beautiful, unified community where everyone is celebrated.",
+                geologyDesc: "A sedimentary rock composed of rounded, water-worn gravel and pebbles cemented together. In the Keweenaw, ancient hydrothermal fluids deposited pure copper directly into the spaces between these pebbles, essentially gluing them together with metal.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Conglomerate_rock.jpg/800px-Conglomerate_rock.jpg",
+                plug: "To explore magnificent examples of this ultimate team-player rock, come see the Bausano family at Copper World on 5th Street in Calumet, MI."
+            }
+        };
+
+        function QuizApp() {
+            const [step, setStep] = useState('intro'); // 'intro', 'quiz', 'category', 'tiebreaker', 'result'
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [scores, setScores] = useState({ A: 0, B: 0, C: 0, D: 0 });
+            const [answerHistory, setAnswerHistory] = useState([]);
+            const [dominantCategory, setDominantCategory] = useState(null);
+            const [finalResult, setFinalResult] = useState(null);
+
+            const startQuiz = () => {
+                setStep('quiz');
+                setScores({ A: 0, B: 0, C: 0, D: 0 });
+                setCurrentQIndex(0);
+                setAnswerHistory([]);
+            };
+
+            const handleAnswer = (type) => {
+                const newScores = { ...scores, [type]: scores[type] + 1 };
+                setScores(newScores);
+                setAnswerHistory([...answerHistory, type]);
+
+                if (currentQIndex < QUIZ_DATA.length - 1) {
+                    setCurrentQIndex(currentQIndex + 1);
+                } else {
+                    // Calculate winner
+                    let maxScore = 0;
+                    let winner = 'A';
+                    
+                    // Simple logic: highest score wins. If tie, first one checked wins (A > B > C > D)
+                    ['A', 'B', 'C', 'D'].forEach(cat => {
+                        if (newScores[cat] > maxScore) {
+                            maxScore = newScores[cat];
+                            winner = cat;
+                        }
+                    });
+                    
+                    setDominantCategory(winner);
+                    setStep('category');
+                }
+            };
+
+            const handleGoBack = () => {
+                if (currentQIndex > 0) {
+                    const lastAnswer = answerHistory[answerHistory.length - 1];
+                    const newScores = { ...scores, [lastAnswer]: scores[lastAnswer] - 1 };
+                    setScores(newScores);
+                    setAnswerHistory(answerHistory.slice(0, -1));
+                    setCurrentQIndex(currentQIndex - 1);
+                }
+            };
+
+            const handleTieBreaker = (resultId) => {
+                setFinalResult(FINAL_RESULTS[resultId]);
+                setStep('result');
+            };
+
+            const Header = () => (
+                <div className="text-center mb-8 animate-fade-in">
+                    <div className="flex justify-center items-center space-x-3 mb-2">
+                        <i className="fa-solid fa-gem text-copper-500 text-2xl"></i>
+                        <h2 className="text-sm font-bold tracking-widest text-slate-500 uppercase">Copper World</h2>
+                        <i className="fa-solid fa-hammer text-copper-500 text-2xl"></i>
+                    </div>
+                    <h1 className="text-4xl md:text-5xl font-serif font-black text-slate-800 leading-tight">
+                        What Kind of Copper Country Rockhead Are You?
+                    </h1>
+                </div>
+            );
+
+            if (step === 'intro') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="glass-card max-w-3xl w-full rounded-3xl p-8 md:p-12 relative overflow-hidden">
+                            <div className="absolute top-0 left-0 w-full h-3 copper-gradient"></div>
+                            
+                            <Header />
+
+                            <div className="text-lg text-slate-600 mb-10 space-y-4 font-medium animate-fade-in" style={{animationDelay: '0.2s'}}>
+                                <p>
+                                    Welcome to Michigan's Keweenaw Peninsula—a wild, rugged, and beautiful slice of Lake Superior paradise built on a billion years of volcanic history, legendary pure native metals, and unforgettable Northwoods charm!
+                                </p>
+                                <p>
+                                    Are you a rock-solid pillar of the community, a rare and brilliant gem, or an absolute powerhouse of pure energy? Grab your pickaxe (or just your mouse) and take our quick quiz to discover your official Copper Country persona!
+                                </p>
+                            </div>
+
+                            <div className="text-center animate-fade-in" style={{animationDelay: '0.4s'}}>
+                                <button 
+                                    onClick={startQuiz}
+                                    className="copper-gradient text-white font-bold text-xl py-4 px-10 rounded-full btn-hover-effect shadow-xl"
+                                >
+                                    Start The Quiz <i className="fa-solid fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (step === 'quiz') {
+                const q = QUIZ_DATA[currentQIndex];
+                const progress = ((currentQIndex) / QUIZ_DATA.length) * 100;
+
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="glass-card max-w-2xl w-full rounded-3xl p-8 md:p-10 relative overflow-hidden animate-fade-in">
+                            <div className="absolute top-0 left-0 w-full h-2 bg-slate-200">
+                                <div className="h-full copper-gradient transition-all duration-500 ease-out" style={{ width: `${progress}%` }}></div>
+                            </div>
+                            
+                            <div className="flex justify-between items-center mb-4 mt-2">
+                                <div className="text-sm font-bold text-copper-700 tracking-wider uppercase">
+                                    Question {currentQIndex + 1} of {QUIZ_DATA.length}
+                                </div>
+                                {currentQIndex > 0 && (
+                                    <button 
+                                        onClick={handleGoBack}
+                                        className="text-sm font-bold text-slate-400 hover:text-copper-600 transition-colors flex items-center"
+                                    >
+                                        <i className="fa-solid fa-arrow-left mr-1"></i> Go Back
+                                    </button>
+                                )}
+                            </div>
+
+                            <h2 className="text-2xl md:text-3xl font-serif font-bold text-slate-800 mb-8 leading-snug">
+                                {q.question}
+                            </h2>
+
+                            <div className="space-y-4">
+                                {q.options.map((opt, i) => (
+                                    <button 
+                                        key={i}
+                                        onClick={() => handleAnswer(opt.type)}
+                                        className="w-full text-left p-5 rounded-2xl border-2 border-slate-100 hover:border-copper-500 hover:bg-copper-100/30 transition-all duration-200 group flex items-start space-x-4"
+                                    >
+                                        <div className="flex-shrink-0 w-8 h-8 rounded-full border-2 border-slate-300 group-hover:border-copper-500 flex items-center justify-center mt-0.5 transition-colors">
+                                            <div className="w-3 h-3 rounded-full bg-copper-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                        </div>
+                                        <span className="text-slate-700 font-medium text-lg leading-relaxed group-hover:text-slate-900">
+                                            {opt.text}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (step === 'category') {
+                const cat = CATEGORIES[dominantCategory];
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="glass-card max-w-3xl w-full rounded-3xl p-8 md:p-12 text-center animate-fade-in">
+                            <i className={`fa-solid ${cat.icon} text-6xl ${cat.color} mb-6`}></i>
+                            <h2 className="text-sm font-bold tracking-widest text-slate-500 uppercase mb-2">Your Core Personality</h2>
+                            <h1 className="text-4xl font-serif font-black text-slate-800 mb-6">{cat.title}</h1>
+                            <p className="text-xl text-slate-600 mb-10 leading-relaxed max-w-2xl mx-auto">
+                                {cat.desc}
+                            </p>
+
+                            <div className="h-px w-full bg-slate-200 mb-10"></div>
+
+                            <h3 className="text-2xl font-serif font-bold text-slate-800 mb-6">
+                                Final Tie-Breaker: {cat.tieBreaker.question}
+                            </h3>
+
+                            <div className="space-y-4 max-w-2xl mx-auto">
+                                {cat.tieBreaker.options.map((opt, i) => (
+                                    <button 
+                                        key={i}
+                                        onClick={() => handleTieBreaker(opt.resultId)}
+                                        className="w-full text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-copper-500 hover:bg-copper-100/50 transition-all duration-200 font-medium text-lg text-slate-700 hover:text-slate-900"
+                                    >
+                                        {opt.text}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (step === 'result') {
+                const cat = CATEGORIES[dominantCategory];
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4 py-12">
+                        <div className="glass-card max-w-4xl w-full rounded-3xl overflow-hidden animate-fade-in relative">
+                            {/* Decorative top bar */}
+                            <div className="h-4 w-full copper-gradient"></div>
+                            
+                            <div className="p-8 md:p-12">
+                                {/* Header Section */}
+                                <div className="text-center mb-12">
+                                    <h2 className="text-sm font-bold tracking-widest text-copper-700 uppercase mb-4">Your Official Copper Country Match</h2>
+                                    
+                                    <div className="inline-flex items-center justify-center w-32 h-32 rounded-full bg-slate-50 mb-6 border-4 border-slate-100 shadow-inner">
+                                        <i className={`fa-solid ${finalResult.icon} text-6xl ${finalResult.color}`}></i>
+                                    </div>
+
+                                    <h1 className="text-4xl md:text-5xl font-serif font-black text-slate-800 mb-6">{finalResult.name}</h1>
+                                    
+                                    <p className="text-xl text-slate-600 leading-relaxed font-medium max-w-2xl mx-auto">
+                                        {finalResult.desc}
+                                    </p>
+                                </div>
+
+                                {/* Archetype Recall */}
+                                <div className="bg-slate-50/70 rounded-2xl p-6 md:p-8 mb-10 border border-slate-200">
+                                    <div className="flex items-center space-x-4 mb-4">
+                                        <div className={`w-12 h-12 flex-shrink-0 rounded-full flex items-center justify-center bg-white shadow-sm border border-slate-100 ${cat.color}`}>
+                                            <i className={`fa-solid ${cat.icon} text-xl`}></i>
+                                        </div>
+                                        <div>
+                                            <h3 className="text-xs font-bold tracking-widest text-slate-500 uppercase">Core Personality Archetype</h3>
+                                            <h4 className="text-2xl font-serif font-bold text-slate-800">{cat.title}</h4>
+                                        </div>
+                                    </div>
+                                    <p className="text-slate-600 leading-relaxed text-lg">
+                                        {cat.desc}
+                                    </p>
+                                </div>
+
+                                {/* Geological Profile */}
+                                <div className="grid md:grid-cols-2 gap-8 mb-12 items-center">
+                                    <div className="rounded-2xl overflow-hidden shadow-xl border-4 border-white bg-slate-100">
+                                        <img 
+                                            src={finalResult.image} 
+                                            alt={finalResult.name}
+                                            className="w-full h-64 md:h-80 object-cover"
+                                            onError={(e) => { 
+                                                e.target.onerror = null; 
+                                                e.target.src = `https://placehold.co/800x600/2a1b12/e2d7c8?text=${encodeURIComponent(finalResult.name)}` 
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <h3 className="text-sm font-bold tracking-widest text-copper-600 uppercase mb-2">Geological Profile</h3>
+                                            <h4 className="text-2xl font-serif font-bold text-slate-800 mb-1">Scientific Name</h4>
+                                            <p className="text-slate-500 italic pb-4 border-b border-slate-200">{finalResult.scientificName}</p>
+                                        </div>
+                                        <div>
+                                            <h4 className="text-xl font-serif font-bold text-slate-800 mb-2">Formation & Facts</h4>
+                                            <p className="text-slate-600 leading-relaxed text-lg">
+                                                {finalResult.geologyDesc}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Copper World Plug */}
+                                <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl p-8 border border-slate-200 shadow-sm relative overflow-hidden text-center md:text-left">
+                                    {/* Subtle background icon */}
+                                    <i className="fa-solid fa-store absolute -right-6 -bottom-6 text-9xl text-slate-200/50 pointer-events-none"></i>
+                                    
+                                    <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
+                                        <div className="flex-1">
+                                            <h3 className="text-2xl font-bold text-slate-800 mb-3 font-serif">The Copper World Connection</h3>
+                                            <p className="text-slate-600 leading-relaxed text-lg mb-0">
+                                                {finalResult.plug}
+                                            </p>
+                                        </div>
+                                        <div className="flex-shrink-0 mt-4 md:mt-0">
+                                            <a 
+                                                href="https://calumetcopper.com" 
+                                                target="_blank" 
+                                                rel="noopener noreferrer"
+                                                className="inline-block copper-gradient text-white font-bold text-lg py-4 px-8 rounded-xl btn-hover-effect shadow-lg w-full sm:w-auto text-center"
+                                            >
+                                                Visit Website <i className="fa-solid fa-external-link-alt ml-2 text-sm"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="text-center mt-10">
+                                    <button 
+                                        onClick={startQuiz}
+                                        className="inline-flex items-center text-slate-500 font-bold hover:text-copper-700 transition-colors"
+                                    >
+                                        <i className="fa-solid fa-rotate-right mr-2"></i> Retake the Quiz
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return null;
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<QuizApp />);
+    </script>
+</body>
+</html>
